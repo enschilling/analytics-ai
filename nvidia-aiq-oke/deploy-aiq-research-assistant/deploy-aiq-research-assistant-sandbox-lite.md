@@ -233,7 +233,7 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
 
     ```text
     <copy>
-    In two or three sentences, explain why a liquid-cooled racing car can still overheat when airflow through its radiator is restricted. Use and cite a public engineering or automotive source. Do not infer a cause or readiness status for Asterion's cars.
+    Search the web for CED Engineering's Engine Cooling and Lubrication Systems course M04-045. In two or three sentences, explain why restricted radiator airflow can cause overheating even when coolant circulates. Cite the source with its URL. Focus on heat transfer and do not infer a cause or readiness status for Asterion's cars.
     </copy>
     ```
 
@@ -242,13 +242,23 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
     remains in the input box, it has not been submitted; click Send once after
     the session is ready. Do not submit another request while one is running.
 
-    Expected result: a short explanation with a public technical citation.
+    Expected result: a short explanation with a CED Engineering citation.
     This is supporting research, not evidence about the fictional cars. The
     Asterion PDFs are not public web sources. **Do not enable Knowledge Base
     or assume that AI-Q automatically uses the collection from Lab 2.**
 
-4. Open the citation and read the relevant passage. Does it support the heat
-   transfer explanation? Check the publisher, date, and applicability. General
+4. Open the citation and read the relevant passage. The public
+   [CED Engineering course](https://www.cedengineering.com/userfiles/M04-045%20-%20Engine%20Cooling%20and%20Lubrication%20Systems%20-%20US.pdf)
+   discusses the radiator in section **1.2.1**, the fan and shroud in **1.2.4**,
+   and radiator airflow obstructions in **1.5.5**. Use the section headings;
+   PDF viewer page numbers include the front matter.
+
+    Does the source support the heat-transfer explanation? Check the publisher,
+    date, and applicability. Naming a reference makes the exercise more
+    repeatable, but you must still verify that the link opens and supports the
+    answer. An empty **References** section or an unavailable cited page does
+    not pass this check; ask the facilitator rather than accepting the answer.
+    General
    radiator guidance cannot prove Asterion's root cause, validate CS-017, or
    replace the EC-204 inspection records. Exact wording and sources can vary.
 
@@ -257,10 +267,11 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
     repeatedly resubmit. Hosted model availability and rate limits can affect
     answers even when Kubernetes pods are Ready.
 
-    <!-- CAPTURE: public Web Search selected, submitted Asterion-supporting
-    short question, completed answer and opened citation. This new prompt needs
-    a fresh end-to-end pilot; December8 validated the OCI Supercluster prompt,
-    not this newly authored technical question. -->
+    ![AI-Q completes the Asterion supporting research with Web Search and a CED Engineering citation](../shared-images/asterion-aiq-web-answer.png)
+
+    <!-- December8 current-environment pilot passed this exact source-specific
+    prompt. A fresh full deployment/copy-and-paste run, citation availability,
+    group concurrency and representative-attendee timing remain separate checks. -->
 
 ## Task 4: Brief the engineering team
 
@@ -315,10 +326,10 @@ and [asynchronous deep-research documentation](https://github.com/NVIDIA-AI-Blue
 for further learning outside this timed workshop.
 
 <!-- Before publication: publish revised files/sandbox-lite assets with this
-guide and verify canonical downloads/checksums. Pilot the Asterion packet and
-new prompt, capture stage-accurate screenshots, and time a representative user.
-December8 passed deployment, PDF RAG and cited AI-Q short answer using an OCI
-Supercluster question. Group concurrency and full reports remain unvalidated. -->
+guide and verify canonical downloads/checksums. December8 current-environment
+pilot passed the three Asterion RAG questions and source-specific AI-Q prompt.
+Still run the complete revised copy/paste deployment in a fresh reservation
+and time a representative user. Group concurrency/full reports remain unvalidated. -->
 
 ## Conclusion
 

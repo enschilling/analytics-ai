@@ -48,6 +48,33 @@ the revised guide remains required. RAG's new inline patch helper adds an
 idempotent original-module checksum guard around the same validated change;
 it must also be exercised in the fresh-reservation run.
 
+### Asterion functional pilot, December 8
+
+In the existing attendee namespace `aiq-261785`, all three new PDFs ingested
+successfully (Uploaded3/3). All three Lab2 prompts completed with the expected
+main findings. The source drawer returned the matching documents and revisions;
+expanded extraction text included the comparison values, BR-B2, both required
+checks and the missing-evidence boundary. Backend logs confirmed three reranked
+documents for every query, taking285.63ms,231.16ms and202.77ms respectively.
+
+The initial unrestricted AI-Q research completed, but added imprecise fault
+examples. A tighter variation cited a site that returned HTTP521. Supplying
+the exact reference URL in another variation yielded an empty References
+section. Do not present those attempts as citation-validation passes.
+
+The final guide prompt searches by the CED course title/number without embedding
+its URL. In a new AI-Q session, only WebSearch enabled, it returned three
+sentences and a working CEDPDF citation. The cited radiator, airflow-obstruction
+and fan-shroud content supports the answer. No model/config/Deployment change
+was needed. This is one successful functional pilot, not a guarantee of future
+source availability or model response quality. Attendees must inspect citations.
+
+The environment already contained the validated deployment; this pilot did not
+rerun the updated chart packaging, inline compatibility helper, canonical asset
+downloads, or complete Lab1 credential path. Publication/fresh-deployment,
+timing and concurrency gates remain open. Evidence is retained in the validation
+workspace under `artifacts/ll261785/asterion/`.
+
 ## New engineering packet and answer key
 
 Download assets are in `deploy-rag-blueprint/files/asterion/`:
@@ -90,10 +117,11 @@ simulation execution, release authority or Oracle Database retrieval.
    package dependencies, apply all post-install patches, inspect mounted AI-Q
    model names and verify both health endpoints. Never regenerate an existing
    PostgreSQL password just to reconnect a shell.
-4. Ingest exactly three PDFs into `asterion_engineering`, wait for Uploaded3/3,
+4. Repeat the passed functional pilot in that fresh reservation: ingest exactly
+   three PDFs into `asterion_engineering`, wait for Uploaded3/3,
    and ask all three RAG prompts. Verify sources and the evidence-gap behavior.
    Confirm hosted reranking in backend logs, not only answer generation.
-5. Test the new AI-Q short-answer prompt using only Web Search. Check that the
+5. Repeat the source-specific AI-Q short-answer prompt using only Web Search. Check that the
    public source supports the explanation and does not assert fictional-car
    readiness. Record completion time; no deep-research report is required.
 6. Time a representative attendee and later test group concurrency. A single
@@ -102,11 +130,13 @@ simulation execution, release authority or Oracle Database retrieval.
 
 ## Screenshot follow-up
 
-Reuse the Lab1 resource-values animation. Capture Asterion collection setup
-with the three PDFs, Completed/Uploaded3/3, Design B with cited comparison,
-EC-204 missing-evidence answer, both NIMs Ready, AI-Q Web Search selection,
-completed technical short answer and its opened citation. Old OCI collection
-screenshots are not shown as Asterion evidence. Use `shared-images/`, crop
+The Lab1 resource-values animation is retained. Three actual pilot screenshots
+are included: Asterion's three-file collection form, expanded EC-204 source,
+and completed AI-Q answer with WebSearch and its CED citation. Remaining useful
+captures are a focused Completed/Uploaded3/3 view, Design B answer with cited
+comparison, both NIMs Ready and the public reference opened to its relevant
+section. Old OCI collection screenshots are not shown as Asterion evidence.
+Use `shared-images/`, crop
 application content, remove participant identifiers/secrets and keep each
 image within1180x1180. Do not claim unrecorded screenshots were captured.
 

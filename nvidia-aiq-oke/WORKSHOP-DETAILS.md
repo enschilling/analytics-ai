@@ -80,12 +80,14 @@ RAG used the exact2.6.0 source package with locked dependencies, hosted
 AI-Q used `nvidia/nemotron-3.5-super-vl-120b-a12b`. RAG logs confirmed ten
 reranked passages for the tested question. Two local NIMs were Ready, GPUquota2/2.
 
-That functional test used the OCI Supercluster PDF and question. The Asterion
-packet, multi-document questions, new public-research prompt, revised download
-path and complete copy/paste sequence need a fresh end-to-end test. Do not
-describe the new story as fully validated. See `SANDBOX-LITE-MAINTAINER-NOTES.md`
-for publication gates and an answer key. Group concurrency, full deep-research
-reports and the seven-GPU variant are not covered by the December8 pass.
+An additional December8 current-environment pilot ingested all three Asterion
+PDFs and passed the three engineering questions, with source review and hosted
+reranking confirmed. The final AI-Q exercise uses a source-specific CEDcourse
+search; its short answer and working citation passed. The complete revised
+deployment/copy-paste sequence and canonical downloads still need a fresh
+end-to-end test after publication. See `SANDBOX-LITE-MAINTAINER-NOTES.md` for
+the answer key, prompt refinements and remaining gates. Group concurrency,
+full deep-research reports and the seven-GPU variant remain outside this pass.
 
 Terraform in `terraform/nvida-gpu` now defaults to two GPUs. A seven-GPU
 environment must explicitly set `gpu_quota=7` and reserve sufficient

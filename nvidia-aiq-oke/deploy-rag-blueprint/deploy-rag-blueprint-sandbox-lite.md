@@ -370,10 +370,10 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
    fails, inspect the notification before continuing; do not repeatedly create
    duplicate collections. Entity counts can differ from the number of files.
 
-    <!-- CAPTURE: Asterion collection form with three PDFs before submission,
-    then Completed / Uploaded3/3. Old OCI Documentation screenshots deliberately
-    omitted because they do not match this exercise. Reuse shared-images/;
-    crop portal content and keep dimensions <=1180x1180. -->
+    ![Create the Asterion engineering collection with the three supplied PDFs](../shared-images/asterion-rag-collection-form.png)
+
+    <!-- CAPTURE FOLLOW-UP: focused Completed/Uploaded3/3 view. Collection-form
+    screenshot above was captured during the December8 attendee pilot. -->
 
 4. Select **asterion_engineering** and investigate the incident:
 
@@ -419,9 +419,15 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
     not just the filename or relevance score. Several passages from one file
     are not independent sources. If the answer invents approval or claims a
     test passed, mark it unsupported and inspect the passages with the facilitator.
+    Also check quotation accuracy: the plan distinguishes a missing inspection
+    record from a missing test result. A generated paraphrase is not an exact
+    quotation, and an unavailable record alone does not prove a test was performed
+    or omitted.
 
-    <!-- CAPTURE: completed Design B answer and expanded EC-204 source passage;
-    no secrets, participant identifiers, stale collection labels or browser chrome. -->
+    ![Inspect the expanded EC-204 source passage before making a readiness claim](../shared-images/asterion-rag-ec204-source.png)
+
+    <!-- CAPTURE FOLLOW-UP: focused completed Design B answer. The EC-204
+    source screenshot above comes from the December8 attendee pilot. -->
 
 ## Task 3: Explain what the system established
 
@@ -432,8 +438,8 @@ records still needed for release. Do not paste credentials into this note.
 RAG retrieves relevant document passages, reranks them using the hosted model,
 and uses the local generation NIM to compose an answer. It does not execute
 the simulation, measure the car, perform an inspection, or create an approval.
-Your source review is the completion check. The new Asterion questions must
-be piloted in the event environment; wording and response quality can vary.
+Your source review is the completion check. Wording and response quality can
+vary; do not treat a matching recommendation alone as proof of grounded reasoning.
 
 ## Conclusion
 
