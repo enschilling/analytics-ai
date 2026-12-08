@@ -2,7 +2,7 @@
 # Source: https://github.com/NVIDIA-AI-Blueprints/aiq/blob/v2.1.0/configs/config_web_frag.yml
 # Hosted model references updated after retired-endpoint failures.
 # Internal aliases are retained to preserve the upstream agent wiring.
-# Short cited web answer passed October 12, 2026; full reports are NOT validated.
+# Short cited web answer passed December 8, 2026; full reports are NOT validated.
 # Keep credentials as environment references, never literal values.
 # This is the configuration for the Web mode with Foundational RAG. It is the default configuration for the Helm deployment.
 # It has the following features:
@@ -57,7 +57,7 @@ general:
 llms:
   nemotron_llm_intent:
     _type: nim
-    model_name: nvidia/nemotron-3-super-120b-a12b
+    model_name: nvidia/nemotron-3.5-super-vl-120b-a12b
     base_url: "https://integrate.api.nvidia.com/v1"
     temperature: 0.5
     top_p: 0.9
@@ -68,7 +68,7 @@ llms:
 
   nemotron_nano_llm:
     _type: nim
-    model_name: nvidia/nemotron-3-super-120b-a12b
+    model_name: nvidia/nemotron-3.5-super-vl-120b-a12b
     base_url: "https://integrate.api.nvidia.com/v1"
     temperature: 0.1
     top_p: 0.3
@@ -79,7 +79,7 @@ llms:
 
   gpt_oss_llm:
     _type: nim
-    model_name: nvidia/nemotron-3-super-120b-a12b
+    model_name: nvidia/nemotron-3.5-super-vl-120b-a12b
     base_url: https://integrate.api.nvidia.com/v1
     temperature: 1.0
     top_p: 1.0

@@ -1,11 +1,22 @@
-# Deploy NVIDIA RAG and AI-Q on OKE: 2-GPU Workshop
+# Build an Asterion Racing Research Assistant on OKE (2 GPUs)
 
 ## Introduction
 
-In this workshop, you deploy NVIDIA RAG Blueprint 2.6.0 and NVIDIA AI-Q 2.1.0
-in the namespace assigned to your LiveLabs reservation. Ingest a public document
-and ask a grounded question through RAG, then use AI-Q to generate a short
-answer with a web citation that you verify.
+You are helping the fictional **Asterion Racing** engineering team investigate
+overheating before the next race. Both cars exceeded their operating limit.
+The team has an incident report, a prepared cooling-design comparison, and a
+controlled change and inspection plan. Your job is to build an assistant that
+can find the evidence, explain a recommendation, and identify what is still
+unknown.
+
+Deploy NVIDIA RAG Blueprint 2.6.0 and NVIDIA AI-Q 2.1.0 in your assigned
+LiveLabs namespace. Use RAG to investigate the engineering packet, then use
+AI-Q for a short, cited explanation from public technical sources. Finish by
+distinguishing a sourcing recommendation from verified race readiness.
+
+All Asterion names, readings, designs, and records are fictional workshop
+fixtures. The simulation results are supplied as documents; this workshop
+does not run a simulation, operate a car, or authorize an engineering change.
 
 This is a hands-on example of the [Oracle + NVIDIA partnership](https://www.oracle.com/cloud/nvidia/):
 Oracle provides managed Kubernetes, GPU compute, and storage on OCI; NVIDIA
@@ -21,13 +32,14 @@ balancer, namespace, Istio `Gateway`, Istio `VirtualService`, or DNS record.
 ### Objectives
 
 - Connect Cloud Shell to your assigned OKE namespace.
-- Deploy the two-GPU RAG profile, ingest a document, and verify a cited answer.
+- Deploy the two-GPU RAG profile and ingest the Asterion engineering packet.
+- Compare cooling designs using cited evidence and identify missing release records.
 - Deploy AI-Q in FRAG mode and verify its connection to the RAG services.
 - Open the pre-provisioned RAG and AI-Q `nip.io` HTTP URLs.
 - Generate a short AI-Q web-research answer and review its source citation.
 - Explain the roles of OCI infrastructure and NVIDIA software and hosted models.
 
-Estimated Time: 90 minutes, including initial NIM model download and startup.
+Estimated Time: 100 minutes, including initial NIM model download and startup.
 This is a planning estimate; startup and hosted API response times can vary.
 
 ## Architecture and workshop constraints
@@ -44,12 +56,16 @@ This is a planning estimate; startup and hosted API response times can vary.
   model inference is hosted by NVIDIA, not on the two local GPUs. GPU quota
   caps usage; the platform must also provide two available GPUs when admitting
   the reservation.
+- Lab 2 mounts a small, checksum-checked compatibility patch so RAG 2.6.0
+  selects its existing client for the current hosted reranker. This is a
+  workshop-maintained application-code overlay, not an NVIDIA image rebuild.
 - Lab 3 creates a namespace-scoped ConfigMap with a replacement hosted-model
   configuration because the original endpoints were no longer available during
   testing. Credentials remain in Kubernetes Secrets. No administrator or
   additional GPU access is needed for this configuration.
-- PDF ingestion uses CPU text extraction. Use a public, text-based PDF for
-  this lab; OCR, table, chart, and page-layout models are disabled in this profile.
+- PDF ingestion uses CPU text extraction. Use the supplied fictional,
+  text-based engineering PDFs; OCR, table, chart, and page-layout models are
+  disabled in this profile.
 - Your account is intentionally namespace-scoped. Commands that list nodes,
   storage classes, or cluster operators may be forbidden; those checks are
   performed by the lab platform.
@@ -59,6 +75,15 @@ This is a planning estimate; startup and hosted API response times can vary.
 - AI-Q supports longer deep-research reports, but report generation and export
   are outside this workshop's scope. The short-answer exercise does not validate
   the full report workflow.
+
+The model roles are separate from the two application portals:
+
+| Role | Workshop model | Execution location |
+| --- | --- | --- |
+| RAG answer generation | Nemotron 3.5 Lightning | Local NIM on one OCI A100 GPU |
+| Document embeddings | Llama Nemotron Embed 1B v2 | Local NIM on one OCI A100 GPU |
+| Passage reranking | [Nemotron 3.5 Rerank 1B](https://build.nvidia.com/nvidia/nemotron-3_5-rerank-1b) | NVIDIA-hosted API |
+| AI-Q reasoning and synthesis | [Nemotron 3.5 Super VL](https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b) | NVIDIA-hosted API |
 
 ## Get your reservation login information
 
@@ -96,8 +121,10 @@ tab or startup output:
 - `RAG_APP_URL`
 - `AIQ_APP_URL`
 
-You also need an NGC API key with access to the required NVIDIA charts and
-models, an NVIDIA API key, and a Tavily API key. Accept the required model
+You need an NGC API key authorized for the required artifact downloads and
+NVIDIA-hosted inference, plus a Tavily API key. One sufficiently scoped NGC
+key can serve both NVIDIA roles; this was verified in the December 8 test.
+If your organization issues separate keys, those are also supported. Accept the required model
 terms in NGC before deployment. Lab 1, Task 2 generates a password for the
 PostgreSQL database deployed alongside AI-Q; no existing database is needed.
 
@@ -115,10 +142,15 @@ Before starting Lab 1, obtain the required API keys:
 Complete **Get Started**, then work through the following labs in order:
 
 1. Prepare the environment and credentials.
-2. Deploy RAG, upload a public document, and verify a document-grounded answer.
+2. Deploy RAG and use the Asterion packet to compare designs and inspect evidence.
 3. Configure and deploy AI-Q, check its health, and generate a short web-research
-   answer with an Oracle citation.
+   answer with a public technical citation.
 4. Troubleshoot issues and clean up workshop application resources.
+
+The existing RAG pipeline stores searchable document content in Elasticsearch
+and uploaded files in SeaweedFS. AI-Q uses NVIDIA-hosted inference and Tavily
+web search. This workshop does not add Oracle Database vector search, persistent
+agent memory, model routing, or an automatic handoff between the two portals.
 
 Keep the same Cloud Shell session and namespace throughout. If Cloud Shell
 reconnects with a fresh session, restore your namespace and kubeconfig as shown
@@ -127,4 +159,4 @@ in Lab 1 before continuing.
 ## Acknowledgements
 
 - **Authors:** Oracle and NVIDIA workshop team
-- **Last Updated:** October 2026
+- **Last Updated:** December 2026

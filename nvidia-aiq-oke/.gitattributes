@@ -1,0 +1,4 @@
+deploy-aiq-research-assistant/files/sandbox-lite/config_web_frag.yml text eol=lf
+deploy-aiq-research-assistant/files/sandbox-lite/aiq-workshop-values.yaml text eol=lf
+deploy-rag-blueprint/files/asterion/*.pdf binary
+deploy-rag-blueprint/files/asterion/*.zip binary

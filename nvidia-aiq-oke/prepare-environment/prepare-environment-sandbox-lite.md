@@ -2,7 +2,10 @@
 
 ## Introduction
 
-Connect OCI Cloud Shell to your assigned namespace and prepare application credentials without exposing secrets.
+Prepare Asterion's isolated engineering workspace on the shared OKE cluster.
+Connect Cloud Shell to your assigned namespace and create application
+credentials. Namespace permissions and quotas scope your work; a GPU quota
+limits requests but does not reserve physical capacity.
 
 ### Objectives
 
@@ -156,7 +159,7 @@ For additional details, see Oracle's [Using Cloud Shell](https://docs.oracle.com
 ## Task 2: Configure credentials securely
 
 1. As in Task 1, copy the export block into a **plain-text editor**, replace the
-   three API-key placeholders with your own values, and paste the completed
+   API-key placeholders with your own values, and paste the completed
    block into Cloud Shell. Keep the straight double quotes. The database
    password is generated automatically; do not replace that command manually.
 
@@ -174,15 +177,16 @@ For additional details, see Oracle's [Using Cloud Shell](https://docs.oracle.com
     ```bash
     <copy>
     export NGC_API_KEY="<your-ngc-api-key>"
-    export NVIDIA_API_KEY="<your-nvidia-api-key>"
+    export NVIDIA_API_KEY="$NGC_API_KEY"
     export TAVILY_API_KEY="<your-tavily-api-key>"
     export AIQ_DB_PASSWORD="$(openssl rand -hex 32)"
     </copy>
     ```
 
-    If your NGC key also has access to NVIDIA's hosted model APIs, you may use
-    the same key for both NVIDIA variables. Otherwise, supply the separate key
-    obtained for each service.
+    The same NGC key is assigned to both NVIDIA variables. It must have artifact
+    and hosted-inference access. If you have a separately issued inference key,
+    replace only the `NVIDIA_API_KEY` line with that value. HTTP 410 means a
+    model endpoint has retired; it is not evidence that you need another key.
 
     The database command generates 32 random bytes as exactly **64 hexadecimal
     characters (`0–9` and `a–f`)**—no spaces, quotes, slashes, or other special
@@ -226,6 +230,60 @@ For additional details, see Oracle's [Using Cloud Shell](https://docs.oracle.com
     </copy>
     ```
 
+## Task 3: Select Helm 3
+
+The tested RAG chart requires Helm 3. Cloud Shell may provide Helm 4 by default.
+Install the tested Helm client in your home directory, verify its download,
+and place it first on your path. This needs no administrator privileges.
+
+    ```bash
+    <copy>
+    (
+    set -euo pipefail
+    case "$(uname -m)" in
+      x86_64) HELM_ARCH=amd64 ;;
+      aarch64) HELM_ARCH=arm64 ;;
+      *) printf '%s\n' 'Unsupported Cloud Shell architecture' >&2; exit 1 ;;
+    esac
+    mkdir -p "$HOME/.local/bin"
+    HELM_WORK_DIR="$(mktemp -d)"
+    curl --fail --location --retry 2 --max-time 60 \
+      "https://get.helm.sh/helm-v3.19.0-linux-${HELM_ARCH}.tar.gz" -o "$HELM_WORK_DIR/helm.tar.gz"
+    curl --fail --location --retry 2 --max-time 60 \
+      "https://get.helm.sh/helm-v3.19.0-linux-${HELM_ARCH}.tar.gz.sha256" -o "$HELM_WORK_DIR/helm.sha256"
+    [[ "$(cat "$HELM_WORK_DIR/helm.sha256")" =~ ^[0-9a-f]{64}$ ]]
+    printf '%s  %s\n' "$(cat "$HELM_WORK_DIR/helm.sha256")" "$HELM_WORK_DIR/helm.tar.gz" | sha256sum --check -
+    tar -xzf "$HELM_WORK_DIR/helm.tar.gz" -C "$HELM_WORK_DIR" "linux-${HELM_ARCH}/helm"
+    install -m 755 "$HELM_WORK_DIR/linux-${HELM_ARCH}/helm" "$HOME/.local/bin/helm"
+    )
+    export PATH="$HOME/.local/bin:$PATH"
+    hash -r
+    helm version --short
+    </copy>
+    ```
+
+Continue only when the checksum check succeeds and the version starts with
+`v3.19.0`. If installation fails, stop and ask the facilitator for help.
+
+### If Cloud Shell reconnects
+
+Wait for a real command prompt. Restore the five nonsecret variables from
+Task 1, then select the existing kubeconfig and Helm client:
+
+    ```bash
+    <copy>
+    export KUBECONFIG="$HOME/.kube/${LAB_NAMESPACE}.yaml"
+    export PATH="$HOME/.local/bin:$PATH"
+    kubectl config set-context --current --namespace="$LAB_NAMESPACE"
+    kubectl --namespace "$LAB_NAMESPACE" get deployments
+    </copy>
+    ```
+
+Do not rerun database password generation or overwrite `aiq-credentials` for
+an initialized database. Existing Secrets and applications survive a terminal
+reconnect. If another Helm operation needs a lost NGC shell variable, repeat
+only its API-key export with history disabled; do not recreate the database.
+
 ## Conclusion
 
 Cloud Shell uses your assigned namespace and the AI-Q credential Secret is present.
@@ -235,4 +293,4 @@ Continue to [Lab 2: Deploy and Test RAG](?lab=deploy-rag-blueprint-sandbox-lite)
 ## Acknowledgements
 
 - **Authors:** Oracle and NVIDIA workshop team
-- **Last Updated:** October 2026
+- **Last Updated:** December 2026

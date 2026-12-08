@@ -2,14 +2,19 @@
 
 ## Introduction
 
-Deploy the two-GPU RAG profile and validate document ingestion and question answering through the platform-owned HTTP route.
+Asterion's engineers need an evidence-backed cooling recommendation. Deploy
+the two-GPU RAG profile, ingest their fictional engineering records, and ask
+questions that require the right document rather than general model knowledge.
+The platform-owned HTTP route exposes your application without attendee
+network administration.
 
 ### Objectives
 
 - Install RAG and wait for the local model services.
-- Upload the OCI PDF and inspect the answer's document sources.
+- Ingest the three engineering PDFs and compare designs using source passages.
+- Distinguish simulation evidence, inspection requirements, and completed results.
 
-Estimated Time: 45 minutes, including model startup.
+Estimated Time: 50 minutes, including model startup.
 
 ## Prerequisites
 
@@ -28,13 +33,55 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
 
     Continue only when the reported client major version is `v3`.
 
-2. Deploy RAG into the assigned namespace. The command deliberately keeps the
+2. Prepare the exact RAG 2.6.0 chart used in validation. The packaged blueprint
+   URL returned 404, so this command downloads NVIDIA's immutable release
+   source and packages it with the six dependency versions from its lock file.
+   It does not switch to another RAG release. NV-Ingest download uses your NGC
+   key; public chart dependencies use their own official repositories.
+
+    ```bash
+    <copy>
+    (
+    set -euo pipefail
+    mkdir -p "$HOME/workshop-charts"
+    curl --fail --location --retry 2 --max-time 120 \
+      https://codeload.github.com/NVIDIA-AI-Blueprints/rag/tar.gz/9aa70127e7ce69528244a79f4a7b97c484739cb3 \
+      -o "$HOME/workshop-charts/rag-source.tar.gz"
+    tar -xzf "$HOME/workshop-charts/rag-source.tar.gz" -C "$HOME/workshop-charts" --strip-components=3 \
+      rag-9aa70127e7ce69528244a79f4a7b97c484739cb3/deploy/helm/nvidia-blueprint-rag
+    helm repo add seaweedfs https://seaweedfs.github.io/seaweedfs/helm --force-update
+    helm repo add elastic https://helm.elastic.co --force-update
+    helm repo add zipkin https://zipkin.io/zipkin-helm --force-update
+    helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts --force-update
+    helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update
+    mkdir -p "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm pull https://helm.ngc.nvidia.com/nvidia/nemo-microservices/charts/nv-ingest-26.3.0.tgz \
+      --username '$oauthtoken' --password "$NGC_API_KEY" \
+      --destination "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm pull seaweedfs/seaweedfs --version 4.21.0 --destination "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm pull elastic/eck-elasticsearch --version 0.18.0 --destination "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm pull zipkin/zipkin --version 0.4.0 --destination "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm pull open-telemetry/opentelemetry-collector --version 0.130.2 --destination "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm pull prometheus-community/kube-prometheus-stack --version 76.3.0 --destination "$HOME/workshop-charts/nvidia-blueprint-rag/charts"
+    helm dependency list "$HOME/workshop-charts/nvidia-blueprint-rag"
+    helm package "$HOME/workshop-charts/nvidia-blueprint-rag" --destination "$HOME/workshop-charts"
+    printf '%s\n' 'RAG_CHART_READY'
+    )
+    </copy>
+    ```
+
+    Expected result: all six dependencies show `ok`, Helm saves
+    `nvidia-blueprint-rag-v2.6.0.tgz`, and the block prints `RAG_CHART_READY`.
+    Stop if a download or packaging command fails; do not deploy an error page
+    saved with a `.tgz` extension.
+
+3. Deploy RAG into the assigned namespace. The command deliberately keeps the
    frontend internal (`ClusterIP`) because its public URL is platform-managed.
 
     ```bash
     <copy>
     helm upgrade --install rag \
-      https://helm.ngc.nvidia.com/nvidia/blueprint/charts/nvidia-blueprint-rag-v2.6.0.tgz \
+      "$HOME/workshop-charts/nvidia-blueprint-rag-v2.6.0.tgz" \
       --namespace "$LAB_NAMESPACE" \
       --username '$oauthtoken' \
       --password "$NGC_API_KEY" \
@@ -56,15 +103,16 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
       --set nimOperator.nvidia-nim-llama-nemotron-rerank-vl-1b-v2.enabled=false \
       --set 'nimOperator.nvidia-nim-llama-nemotron-embed-1b-v2.resources.requests.nvidia\.com/gpu=1,nimOperator.nvidia-nim-llama-nemotron-embed-1b-v2.resources.limits.nvidia\.com/gpu=1' \
       --set-string envVars.APP_EMBEDDINGS_SERVERURL=nemotron-embedding-ms:8000/v1,envVars.APP_EMBEDDINGS_MODELNAME=nvidia/llama-nemotron-embed-1b-v2,ingestor-server.envVars.APP_EMBEDDINGS_SERVERURL=nemotron-embedding-ms:8000/v1,ingestor-server.envVars.APP_EMBEDDINGS_MODELNAME=nvidia/llama-nemotron-embed-1b-v2,nv-ingest.envVars.EMBEDDING_NIM_ENDPOINT=http://nemotron-embedding-ms:8000/v1,nv-ingest.envVars.EMBEDDING_NIM_MODEL_NAME=nvidia/llama-nemotron-embed-1b-v2 \
-      --set-string envVars.ENABLE_RERANKER=True,envVars.APP_RANKING_MODELNAME=nvidia/llama-nemotron-rerank-vl-1b-v2,envVars.APP_RANKING_SERVERURL=https://ai.api.nvidia.com,envVars.ENABLE_VLM_RERANKER_IMAGE_INPUT=False \
+      --set-string envVars.ENABLE_RERANKER=True,envVars.APP_RANKING_MODELNAME=nvidia/nemotron-3.5-rerank-1b,envVars.APP_RANKING_SERVERURL=,envVars.ENABLE_VLM_RERANKER_IMAGE_INPUT=False \
       --set nv-ingest.nimOperator.ocr.enabled=false,nv-ingest.nimOperator.graphic_elements.enabled=false,nv-ingest.nimOperator.page_elements.enabled=false,nv-ingest.nimOperator.table_structure.enabled=false \
       --set-string ingestor-server.envVars.APP_NVINGEST_PDFEXTRACTMETHOD=pdfium,ingestor-server.envVars.APP_NVINGEST_EXTRACTTABLES=False,ingestor-server.envVars.APP_NVINGEST_EXTRACTCHARTS=False,nv-ingest.envVars.COMPONENTS_TO_READY_CHECK= \
       --wait=false
     </copy>
     ```
 
-    Reranking uses NVIDIA's hosted VL reranker with text-only input. Its local
-    NIM stays disabled, so the workshop uses only two GPUs.
+    Reranking uses NVIDIA's hosted `nvidia/nemotron-3.5-rerank-1b` with text-only input. Its local
+    NIM stays disabled, so the workshop uses only two GPUs. Apply the client-compatibility patch
+    in step 8 before submitting any questions.
 
     Place the memory-heavy ingestor on a GPU worker's CPU and RAM. Without
     this placement, concurrent attendees can exhaust the smaller CPU workers
@@ -72,7 +120,7 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
     worker; the toleration allows scheduling past its existing taint. Neither
     setting requests another GPU, so this remains a two-GPU workshop.
 
-3. Chart 2.6.0's ingestor template does not render tolerations. Apply this
+4. Chart 2.6.0's ingestor template does not render tolerations. Apply this
     namespace-scoped patch after every RAG Helm install or upgrade, including
     upgrades that use `--reset-values`. It uses your existing Deployment patch
     permission, not `deployments/scale`, and does not change OCI networking or
@@ -86,13 +134,13 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
     </copy>
     ```
 
-    Continue with the patches in step 6 before waiting for all services. Once
+    Continue with the patches in step 7 before waiting for all services. Once
     those checks finish, confirm `ingestor-server` is `1/1` Ready with
     `kubectl --namespace "$LAB_NAMESPACE" get deployment ingestor-server`.
     If it remains Pending, inspect its events and ask the facilitator for help;
     do not increase GPU quota or remove node taints.
 
-4. Allow model-cache pods onto the GPU workers. Chart 2.6.0's LLM
+5. Allow model-cache pods onto the GPU workers. Chart 2.6.0's LLM
     template does not forward tolerations to its NIMCache. Repeat this after
     each install or upgrade; it needs only your namespaced permissions.
 
@@ -115,7 +163,7 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
     model downloads finish. `DiskPressure` or ephemeral-storage eviction needs
     facilitator assistance, not a GPU-quota increase or attendee network changes.
 
-5. Check the initial pod status, then apply the SeaweedFS image and RAG
+6. Check the initial pod status, then apply the SeaweedFS image and RAG
     update-strategy patches below before waiting for services to become ready.
 
     ```bash
@@ -134,7 +182,7 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
     cold downloads can take longer. Temporary volume-mount retries can
     resolve while the model cache is being attached.
 
-6. Apply the storage-image and RAG update-strategy settings, then wait for
+7. Apply the storage-image and RAG update-strategy settings, then wait for
    readiness.
 
     SeaweedFS provides the object storage used by the RAG application for
@@ -191,6 +239,61 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
     facilitator to inspect the cluster health and unassigned primary shards.
     See [Elastic's cluster-health guidance](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status).
 
+8. Enable the current hosted reranker in RAG's existing client. RAG 2.6.0
+   does not recognize this model name as requiring its multimodal reranking
+   client. The block below verifies the installed module, changes one client
+   selection condition, and mounts it read-only through a ConfigMap. No image
+   rebuild, new GPU, cluster-wide resource, or OCI network change is needed.
+
+    This is a workshop-maintained compatibility change to application code.
+    It preserves other Deployment mounts. Repeat it after every RAG Helm
+    install or upgrade; Helm can overwrite the mount. If the checksum fails,
+    stop rather than applying the change to an unknown application version.
+
+    ```bash
+    <copy>
+    (
+    set -euo pipefail
+    test -n "${LAB_NAMESPACE:-}"
+    test "$(kubectl config view --minify -o jsonpath='{.contexts[0].context.namespace}')" = "$LAB_NAMESPACE"
+    mkdir -p "$HOME/aiq-workshop/reranker-compat"
+    cd "$HOME/aiq-workshop/reranker-compat"
+    kubectl --namespace "$LAB_NAMESPACE" exec deployment/rag-server -- python3 -c \
+      'from pathlib import Path; import sys; sys.stdout.write(Path("/workspace/.venv/lib/python3.13/site-packages/nvidia_rag/utils/reranker.py").read_text())' > reranker.py
+    python3 - <<'PY'
+    from pathlib import Path
+    import hashlib, json
+    p=Path("reranker.py")
+    s=p.read_text()
+    old='        if _is_vlm_reranker_model(model):'
+    new='        if _is_vlm_reranker_model(model) or model == "nvidia/nemotron-3.5-rerank-1b":'
+    original=s.replace(new,old)
+    assert hashlib.sha256(original.encode()).hexdigest() == "40f1fb4a0a9532d70dbacf5c21fea201b82c30d4a061200eacc015b48701679b", "Unexpected RAG module; stop and ask the facilitator"
+    assert original.count(old)==1
+    p.write_text(original.replace(old,new))
+    mount="/workspace/.venv/lib/python3.13/site-packages/nvidia_rag/utils/reranker.py"
+    patch={"spec":{"template":{"spec":{
+        "volumes":[{"name":"workshop-reranker-compat","configMap":{"name":"workshop-reranker-compat"}}],
+        "containers":[{"name":"nvidia-blueprint-rag","volumeMounts":[{
+            "name":"workshop-reranker-compat","mountPath":mount,"subPath":"reranker.py","readOnly":True}]}]
+    }}}}
+    Path("deployment-patch.json").write_text(json.dumps(patch))
+    print("Verified RAG module; prepared one-line client compatibility change.")
+    PY
+    kubectl --namespace "$LAB_NAMESPACE" create configmap workshop-reranker-compat \
+      --from-file=reranker.py=reranker.py --dry-run=client -o yaml |
+    kubectl --namespace "$LAB_NAMESPACE" apply -f -
+    kubectl --namespace "$LAB_NAMESPACE" patch deployment rag-server --type=strategic \
+      --patch-file deployment-patch.json
+    kubectl --namespace "$LAB_NAMESPACE" rollout status deployment/rag-server --timeout=20m
+    )
+    </copy>
+    ```
+
+    Expected result: the ConfigMap is created or configured and `rag-server`
+    successfully rolls out. Hosted reranking must remain enabled during the
+    document exercise; a fluent answer alone does not establish reranker health.
+
 ## Task 2: Open and validate RAG
 
 1. Confirm the two NIM services are ready and open the RAG URL supplied by the
@@ -246,39 +349,100 @@ Complete Lab 1 in this variant. Keep its Cloud Shell session and exported variab
 
     <pre style="background-color: #000; color: #fff; padding: 1em; border-radius: 4px; overflow-x: auto;">http://rag-123456.203.0.113.10.nip.io/</pre>
 
-2. Download the [OCI Supercluster PDF](https://www.oracle.com/a/ocom/docs/cloud/accelerate-ai-with-oci-supercluster.pdf)
-   to your computer. If the link opens the PDF in your browser, use the PDF
-   viewer's download button and save the file locally so you can upload it in
-   the next step.
+2. Download the three fictional Asterion engineering PDFs to your computer.
+   If a link opens a PDF viewer, save the file locally. You can also download
+   the [engineering document ZIP](files/asterion/asterion-engineering-documents.zip)
+   and extract it. Upload the **three PDFs**, not the ZIP or the source JSON.
 
-3. Open the RAG portal using the URL printed in step 1. Create a collection
-   named **OCI Documentation**, attach the PDF you downloaded, and submit the
-   collection for ingestion. Wait until the document finishes processing and
-   is available before asking a question.
+    | Document | Why the engineer needs it |
+    | --- | --- |
+    | [AR-IR-017 revision B: Incident report](files/asterion/asterion-incident-report.pdf) | Establishes the over-limit observations and the suspected airflow issue. |
+    | [AR-SIM-042 revision A: Simulation comparison](files/asterion/asterion-simulation-comparison.pdf) | Supplies the A/B/C results, test conditions, and added mass. |
+    | [EC-204 revision C: Change and inspection plan](files/asterion/asterion-ec204-test-plan.pdf) | Identifies the required bracket, inspections, and missing release evidence. |
 
-    ![Create a collection in the RAG Playground](../shared-images/rag-new-collection-dialog.png)
+    These are text-based PDFs for CPU extraction. The lab does not run a
+    simulator or use a chart-reading model. All documents share **snapshot S1**,
+    before kit inspections; later keynote outcomes do not establish S1 readiness.
 
-4. Select the **OCI Documentation** collection and submit this question:
+3. Open `$RAG_APP_URL`, click **+ New Collection**, and name it
+   **asterion_engineering**. Attach all three PDFs and click **Create Collection**.
+   Wait for ingestion to show **Completed** and **Uploaded: 3 / 3**. If a file
+   fails, inspect the notification before continuing; do not repeatedly create
+   duplicate collections. Entity counts can differ from the number of files.
+
+    <!-- CAPTURE: Asterion collection form with three PDFs before submission,
+    then Completed / Uploaded3/3. Old OCI Documentation screenshots deliberately
+    omitted because they do not match this exercise. Reuse shared-images/;
+    crop portal content and keep dimensions <=1180x1180. -->
+
+4. Select **asterion_engineering** and investigate the incident:
 
     ```text
     <copy>
-    What is OCI Supercluster and what makes it unique?
+    Using AR-IR-017, what observations triggered the overheating investigation, and what is the suspected contributor? Distinguish an observed symptom from a proven root cause. Cite the source.
     </copy>
     ```
 
-    Review the answer and expand its source references. Confirm that the cited
-    passages from the uploaded PDF support the answer. Multiple passages from
-    one PDF are not independent sources; exact wording can vary between runs.
+    Click **Send message**, then wait for the completed answer. Expand
+    **Sources** and find AR-IR-017. Both cars exceeded the fixture limit of
+    110 degrees Celsius; restricted airflow is a likely contributor, not a
+    conclusively established root cause. Check that the answer preserves that
+    uncertainty.
 
-    ![Review RAG answer sources and citations](../shared-images/rag-citations-panel.png)
+5. Compare the designs using the prepared results:
+
+    ```text
+    <copy>
+    According to AR-SIM-042, which cooling design should advance for sourcing under CS-017, and why? Compare the qualifying options and their added mass. Cite the evidence and state the scope of the recommendation.
+    </copy>
+    ```
+
+    Expected reasoning: A exceeds the limit; B and C qualify under the evaluated
+    conditions. B adds **0.4 kg**, versus **1.1 kg** for C, making B the
+    lower-weight qualifying option. The 0.7 kg difference can be checked directly.
+    The recommendation is to advance B for sourcing, not to release a car.
+
+6. Retrieve current requirements, then test an evidence gap:
+
+    ```text
+    <copy>
+    For Design B revision B.2, what bracket change and inspections does EC-204 revision C require? At snapshot S1, can we verify engineering release or race readiness? Identify the missing evidence and cite the plan. Do not interpret a missing result as a failed test.
+    </copy>
+    ```
+
+    Expected result: revised bracket **BR-B2**, a **mounting inspection**, and a
+    **leak test**. The packet supplies no completed inspection/test records or
+    engineering release, installation evidence, or final track-check results.
+    Readiness remains **unverified**. Missing evidence is not a failed test.
+
+    Expand the sources for each answer and check the document ID and revision,
+    not just the filename or relevance score. Several passages from one file
+    are not independent sources. If the answer invents approval or claims a
+    test passed, mark it unsupported and inspect the passages with the facilitator.
+
+    <!-- CAPTURE: completed Design B answer and expanded EC-204 source passage;
+    no secrets, participant identifiers, stale collection labels or browser chrome. -->
+
+## Task 3: Explain what the system established
+
+Before switching applications, record three short findings in a plain-text note:
+the suspected contributor, the recommended design with its evidence, and the
+records still needed for release. Do not paste credentials into this note.
+
+RAG retrieves relevant document passages, reranks them using the hosted model,
+and uses the local generation NIM to compose an answer. It does not execute
+the simulation, measure the car, perform an inspection, or create an approval.
+Your source review is the completion check. The new Asterion questions must
+be piloted in the event environment; wording and response quality can vary.
 
 ## Conclusion
 
-The RAG application is reachable and can answer a question using the uploaded document.
+You used engineering evidence to distinguish a sourcing recommendation from
+verified readiness. Keep the collection available while completing Lab 3.
 
 Continue to [Lab 3: Deploy and Test AI-Q](../deploy-aiq-research-assistant/deploy-aiq-research-assistant-sandbox-lite.md).
 
 ## Acknowledgements
 
 - **Authors:** Oracle and NVIDIA workshop team
-- **Last Updated:** October 2026
+- **Last Updated:** December 2026

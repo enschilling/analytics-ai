@@ -1,0 +1,143 @@
+{
+  "scenario": "Asterion Racing",
+  "snapshot": "S1, 2026-11-30T09:00:00Z",
+  "fictional": true,
+  "documents": [
+    {
+      "file": "asterion-incident-report.pdf",
+      "id": "AR-IR-017",
+      "rev": "B",
+      "title": "Cooling incident investigation",
+      "subtitle": "Evidence for the next engineering review",
+      "sections": [
+        [
+          "Scope and snapshot",
+          "Asterion Racing is fictional. This workshop fixture describes cars AR-01 and AR-02 at engineering-review snapshot S1, 30 November 2026 at 09:00 UTC. S1 is before the proposed cooling-kit inspections. It is not the later keynote snapshot in which tested kits have been delivered."
+        ],
+        [
+          "Observed symptoms",
+          "Both cars exceeded the fixture operating limit of 110 degrees Celsius during the final sustained-load segment of prepared run RUN-017. Peak coolant temperatures were 113 degrees Celsius for AR-01 and 112 degrees Celsius for AR-02. Drivers reduced power. These values are synthetic teaching data, not measurements from real cars."
+        ],
+        [
+          "Engineering assessment",
+          "The engineer report identifies restricted airflow through the cooling inlet as a likely contributor to overheating. The temperature readings establish an over-limit condition; they do not prove the root cause. No instrumented physical test establishing a single root cause is included in this packet."
+        ],
+        [
+          "Next decision",
+          "Compare the three cooling options using AR-SIM-042 revision A. A qualifying option must remain at or below 110 degrees Celsius under condition set CS-017. Among qualifying options, prefer the smallest added mass. This is a recommendation to advance a design for sourcing, not approval to install or operate it."
+        ],
+        [
+          "Evidence boundary",
+          "Use EC-204 revision C for the Design B mounting and inspection requirements. This incident report contains no completed mounting-inspection record, leak-test result, engineering release, installation record, or final track-check result. Absence of a result is not a recorded test failure."
+        ]
+      ]
+    },
+    {
+      "file": "asterion-simulation-comparison.pdf",
+      "id": "AR-SIM-042",
+      "rev": "A",
+      "title": "Cooling design comparison",
+      "subtitle": "Prepared simulation evidence - no simulation is run in the lab",
+      "sections": [
+        [
+          "Evaluation scope",
+          "This fictional comparison belongs to Asterion Racing snapshot S1, 30 November 2026 at 09:00 UTC. The rows are prepared simulation results for design revisions A.1, B.2 and C.1. The workshop retrieves these results; it does not execute a solver, CFD simulation, or physical vehicle test."
+        ],
+        [
+          "Conditions and decision rule",
+          "Condition set CS-017 holds ambient temperature at 32 degrees Celsius and uses the same sustained-load, ten-lap duty profile, coolant configuration, and measurement definition for all three prepared runs. Compare maximum coolant temperature with the fixture limit of 110 degrees Celsius. Choose the lowest added mass among options that satisfy that limit. Do not generalize this result to unevaluated ambient temperatures, duty profiles, or design revisions."
+        ],
+        [
+          "TABLE",
+          [
+            [
+              "Design / revision",
+              "Run reference",
+              "Peak coolant",
+              "Added mass",
+              "Cooling limit"
+            ],
+            [
+              "A / A.1",
+              "SIM-042-A",
+              "112 deg C",
+              "0.0 kg",
+              "Not met"
+            ],
+            [
+              "B / B.2",
+              "SIM-042-B",
+              "108 deg C",
+              "0.4 kg",
+              "Met"
+            ],
+            [
+              "C / C.1",
+              "SIM-042-C",
+              "107 deg C",
+              "1.1 kg",
+              "Met"
+            ]
+          ]
+        ],
+        [
+          "Recorded interpretation",
+          "Design A reproduces the over-limit condition. Designs B and C meet the simulated cooling requirement under CS-017. Design B is the lower-weight qualifying option: 0.4 kg added mass versus 1.1 kg for C, a 0.7 kg difference. Recommend advancing B.2 for sourcing, subject to EC-204 requirements."
+        ],
+        [
+          "Limits of this evidence",
+          "These rows do not establish real-world cooling performance, reliability, production cost, supplier availability, completed inspections, or race readiness. A sourcing recommendation is not an engineering release. For Design B prerequisites and missing records, retrieve EC-204 revision C."
+        ]
+      ]
+    },
+    {
+      "file": "asterion-ec204-test-plan.pdf",
+      "id": "EC-204",
+      "rev": "C",
+      "title": "Design B change and inspection plan",
+      "subtitle": "Current requirements at engineering-review snapshot S1",
+      "sections": [
+        [
+          "Controlled scope",
+          "This fictional workshop plan applies to Asterion Racing Design B revision B.2, cooling-kit assembly CK-B2. Snapshot S1 is 30 November 2026 at 09:00 UTC, before kit inspection and release. Revision C is the current requirements reference within this packet; no superseded test-plan revision is included."
+        ],
+        [
+          "Required change",
+          "Design B requires a revised mounting bracket BR-B2. Verify the bracket identity and the applicable design revision before inspection. The simulated result in AR-SIM-042 revision A supports advancing B for sourcing under CS-017; it does not waive the bracket, inspection, or release requirements."
+        ],
+        [
+          "TABLE",
+          [
+            [
+              "Requirement",
+              "Required evidence",
+              "Status at S1"
+            ],
+            [
+              "Mounting inspection",
+              "Record linking kit ID, BR-B2, B.2, inspection outcome, date and reviewer",
+              "No completed record supplied"
+            ],
+            [
+              "Leak test",
+              "Record linking kit ID, B.2, approved test procedure, outcome, date and reviewer",
+              "No completed result supplied"
+            ]
+          ]
+        ],
+        [
+          "Release and readiness",
+          "Before engineering release, both required checks need accepted results for the applicable kit and design revision, followed by recorded engineering approval. Installation and final track checks remain separate gates. This packet supplies no kit-level accepted results, engineering-release record, installation evidence, or final track-check result. Race readiness therefore cannot be verified from the packet."
+        ],
+        [
+          "How to handle missing evidence",
+          "A missing mounting-inspection record or leak-test result is unknown, not a failed test. Identify the missing evidence and leave the release decision open. Do not invent an approval, infer that a test passed from the simulation, or treat a later scenario snapshot as evidence for S1."
+        ],
+        [
+          "Workshop boundary",
+          "This is a fictional requirements summary for retrieval practice, not an executable maintenance procedure. Operating pressures, durations, torque settings, and real acceptance procedures are intentionally not supplied. Do not use it to build, test, or operate equipment."
+        ]
+      ]
+    }
+  ]
+}

@@ -4,7 +4,8 @@
 
 Deploy NVIDIA AI-Q 2.1.0 in FRAG (Foundational RAG) mode on Oracle Kubernetes
 Engine (OKE), connect it to the RAG services from Lab 2, and generate a short
-answer with a public web citation. AI-Q adds an agent workflow that can choose
+technical explanation with a public web citation for the Asterion review.
+AI-Q adds an agent workflow that can choose
 tools, search sources, and synthesize a response rather than only answer from
 an uploaded document.
 
@@ -35,8 +36,8 @@ additional GPUs or permission to change OCI networking or shared infrastructure.
 
 The original hosted model endpoints used by this version of AI-Q were no
 longer available during workshop validation. The supplied configuration uses
-`nvidia/nemotron-3-super-120b-a12b`, which produced a short answer with an Oracle
-web citation in the October 12, 2026 test. It preserves AI-Q's existing agent
+`nvidia/nemotron-3.5-super-vl-120b-a12b`, which produced a short answer with an
+Oracle web citation in the December 8, 2026 test. It preserves AI-Q's existing agent
 aliases and RAG integration; it does not require rebuilding container images.
 
 The ConfigMap stores application settings, not credentials. AI-Q continues to
@@ -65,21 +66,25 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
     them to Cloud Shell. Copy the entire block and run it once; the `-o` options
     save each download with the filename used by the following steps.
 
-    <!-- PRE-MERGE: Temporary verified fork URL while these assets await upstream publication.
-    Before merging upstream, restore AIQ_FILES_BASE to
-    https://raw.githubusercontent.com/oracle-livelabs/analytics-ai/main/nvidia-aiq-oke/deploy-aiq-research-assistant/files/sandbox-lite
-    and include config_web_frag.yml plus aiq-workshop-values.yaml in the same change.
-    Check both canonical downloads after publication, then remove this reminder. -->
+    <!-- PUBLICATION GATE: publish the revised config and values in this same
+    change before releasing this guide. Checksums below reject the old hosted-model
+    configuration. A facilitator preview can point AIQ_FILES_BASE at the published
+    feature branch containing these exact assets; never silently use old files. -->
 
     ```bash
     <copy>
+    (
+    set -euo pipefail
     mkdir -p "$HOME/aiq-workshop"
     cd "$HOME/aiq-workshop"
-    export AIQ_FILES_BASE="https://raw.githubusercontent.com/enschilling/analytics-ai/c0173f4bbcb757b7c9be206f9efcb70d2e915d09/nvidia-aiq-oke/deploy-aiq-research-assistant/files/sandbox-lite"
+    export AIQ_FILES_BASE="https://raw.githubusercontent.com/oracle-livelabs/analytics-ai/main/nvidia-aiq-oke/deploy-aiq-research-assistant/files/sandbox-lite"
     curl --fail --location --retry 2 --max-time 60 \
       "$AIQ_FILES_BASE/config_web_frag.yml" -o config_web_frag.yml
     curl --fail --location --retry 2 --max-time 60 \
       "$AIQ_FILES_BASE/aiq-workshop-values.yaml" -o aiq-workshop-values.yaml
+    printf '%s  %s\n' 'f81f8bb8f0e88f4fd589db29ff104f549f39f0028566ee6a0b247ced80133566' config_web_frag.yml 'a5bcc3b079f5ccbea0affcbcc52f068c06fccb1f2e06859dcb178290e5c1b77d' aiq-workshop-values.yaml | sha256sum --check -
+    )
+    cd "$HOME/aiq-workshop"
     </copy>
     ```
 
@@ -89,7 +94,8 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
     > are for reference; the command block above downloads the files you need
     > into Cloud Shell.
 
-    If a download fails, stop and ask the facilitator for the published files.
+    Both checksum checks must print `OK`. If a download or checksum fails, stop
+    and ask the facilitator for the published files.
     Do not continue with an empty or older configuration.
 
 3. Create the ConfigMap in your namespace. The same name is safe for every
@@ -142,6 +148,13 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
 2. Correct the PostgreSQL initializer image, restart the backend so it loads
    the ConfigMap even when you repeat the lab, and wait for readiness:
 
+    AI-Q chart 2.1.0 renders the backend's database-wait initializer with an
+    image reference separate from `aiq.apps.postgres.image.repository`. The
+    database image setting above does not change that initializer. This patch
+    changes the wait container's client image, not the database password or
+    stored data. Repeat it after each Helm upgrade; the tested chart requires
+    the patch even when the PostgreSQL server itself is healthy.
+
     ```bash
     <copy>
     kubectl --namespace "$LAB_NAMESPACE" patch deployment aiq-backend --type=json \
@@ -182,7 +195,7 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
     `grep`. This command prints only model names, not credential settings.
 
     Expected result: three `model_name` entries, all using
-    `nvidia/nemotron-3-super-120b-a12b`. The internal alias names are retained for
+    `nvidia/nemotron-3.5-super-vl-120b-a12b`. The internal alias names are retained for
     compatibility; they no longer identify the actual hosted models being called.
 
 ## Task 3: Check health and generate a cited short answer
@@ -214,28 +227,56 @@ read the NVIDIA and Tavily API keys from the Secret created in Lab 1.
    Assistant loads. Open **Data Sources**, select **Connections**, and enable
    **Web Search**. Leave unrelated connections disabled.
 
-3. Submit the short question used in workshop validation:
+3. Research the general engineering principle behind the investigation. Submit
+   the following **short-answer** question; do not request a report or approve
+   a research plan:
 
     ```text
     <copy>
-    In two or three sentences, what is OCI Supercluster? Use an official Oracle web source and cite it.
+    In two or three sentences, explain why a liquid-cooled racing car can still overheat when airflow through its radiator is restricted. Use and cite a public engineering or automotive source. Do not infer a cause or readiness status for Asterion's cars.
     </copy>
     ```
 
-    Expected result: a short answer with an Oracle source citation. This request
-    uses web search; it does not test retrieval from the PDF you uploaded in the
-    RAG portal. The two applications' document collections are not automatically
-    interchangeable.
+    Click **Send message** after entering the question and confirm that your
+    question appears in the conversation. If a new session opens but the text
+    remains in the input box, it has not been submitted; click Send once after
+    the session is ready. Do not submit another request while one is running.
 
-4. Open the citation and check that the Oracle page or PDF supports the answer.
-   Notice the source date: a dated document is not a guarantee of current GPU
-   availability, pricing, or performance. A fluent answer alone is not sufficient
-   evidence. Exact wording and sources can vary between runs.
+    Expected result: a short explanation with a public technical citation.
+    This is supporting research, not evidence about the fictional cars. The
+    Asterion PDFs are not public web sources. **Do not enable Knowledge Base
+    or assume that AI-Q automatically uses the collection from Lab 2.**
 
-    If the request stalls for five minutes, fails, or produces a plan instead of
-    a short answer, ask the facilitator for help. Do not approve a report or
-    repeatedly resubmit the question. Hosted-model availability and rate limits
-    can affect responses even when all Kubernetes pods are Ready.
+4. Open the citation and read the relevant passage. Does it support the heat
+   transfer explanation? Check the publisher, date, and applicability. General
+   radiator guidance cannot prove Asterion's root cause, validate CS-017, or
+   replace the EC-204 inspection records. Exact wording and sources can vary.
+
+    If the request stalls for five minutes, fails, or produces a plan instead
+    of a short answer, ask the facilitator for help. Do not approve a report or
+    repeatedly resubmit. Hosted model availability and rate limits can affect
+    answers even when Kubernetes pods are Ready.
+
+    <!-- CAPTURE: public Web Search selected, submitted Asterion-supporting
+    short question, completed answer and opened citation. This new prompt needs
+    a fresh end-to-end pilot; December8 validated the OCI Supercluster prompt,
+    not this newly authored technical question. -->
+
+## Task 4: Brief the engineering team
+
+Use your Lab 2 notes and the public source you just reviewed to prepare a
+three-part verbal brief:
+
+- **Internal evidence:** which design qualifies under the prepared conditions,
+  and which document supports the comparison?
+- **Public context:** what general principle helps explain the investigation,
+  and which public source supports it?
+- **Open decision:** what inspection and approval evidence is still missing?
+
+You are combining findings manually. The workshop does not implement an
+automated cross-application handoff, persist an engineering decision as agent
+memory, execute tests, or authorize a release. Treat an unsupported confident
+answer as an error to investigate, not a readiness decision.
 
 ## Understand the value: Oracle + NVIDIA
 
@@ -273,23 +314,22 @@ Explore NVIDIA's [AI-Q 2.1.0 overview and architecture](https://github.com/NVIDI
 and [asynchronous deep-research documentation](https://github.com/NVIDIA-AI-Blueprints/aiq/tree/v2.1.0#async-deep-research-jobs)
 for further learning outside this timed workshop.
 
-<!-- Before publication: publish both files/sandbox-lite assets with this guide
-and run the revised copy-and-paste path in a fresh reservation. Capture sanitized
-screenshots of mounted model settings, healthy endpoints, and the short answer
-with its Oracle citation; use ../shared-images/ and dimensions <=1180x1180.
-October 12 validated the underlying live configuration, not this rewritten guide.
-Group concurrency and hosted API capacity still require event testing. -->
+<!-- Before publication: publish revised files/sandbox-lite assets with this
+guide and verify canonical downloads/checksums. Pilot the Asterion packet and
+new prompt, capture stage-accurate screenshots, and time a representative user.
+December8 passed deployment, PDF RAG and cited AI-Q short answer using an OCI
+Supercluster question. Group concurrency and full reports remain unvalidated. -->
 
 ## Conclusion
 
 You deployed AI-Q on OKE using the workshop's model configuration, verified its
 RAG service connection, and generated a short answer with a source you reviewed.
-Together with Lab 2, you have exercised document-grounded RAG and tool-assisted
-web research. You have not generated or validated a deep-research report.
+Together with Lab 2, you have separated controlled engineering evidence from
+public technical context and identified why a recommendation is not a release. You have not generated or validated a deep-research report.
 
 Continue to [Lab 4: Troubleshoot and Clean Up Workshop Resources](../validate-and-clean-up/validate-and-clean-up-sandbox-lite.md).
 
 ## Acknowledgements
 
 - **Authors:** Oracle and NVIDIA workshop team
-- **Last Updated:** October 2026
+- **Last Updated:** December 2026

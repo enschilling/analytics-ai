@@ -12,11 +12,12 @@ on a shared Oracle Kubernetes Engine GPU cluster.
 | `workshops/sandbox-lite/index.html` | 2 | RAG 2.6.0 with local Nemotron 3.5 Lightning generation and embedding NIMs; NVIDIA API reranking; AI-Q 2.1.0 FRAG. |
 | `workshops/sandbox/index.html` | 7 | RAG 2.2.0 with local generation, embedding, reranking and page-elements models; AI-Q 2.1.0 FRAG. |
 
-The two-GPU variant is the default deployment path. Estimated workshop time
-is provisionally 110 minutes for lite and 120 minutes for the seven-GPU
-variant, including initial model downloads and startup. The lite estimate
-now includes detailed deep-research and report-review tasks; measure it in
-the next end-to-end test rather than treating it as validated event timing.
+The two-GPU variant is the default deployment path. It follows the fictional
+Asterion Racing engineering review: deploy the workspace, retrieve controlled
+engineering evidence, research a general technical principle, and identify
+missing release evidence. Plan approximately 100 minutes for lite, including
+model startup; new story timing requires a representative-user pilot. The
+seven-GPU variant remains a separate path with its previous timing estimate.
 
 Only `sandbox-lite`, `sandbox`, and `tenancy` remain under `workshops/`.
 Each variant contains only `index.html` and `manifest.json`. The removed
@@ -28,9 +29,8 @@ The separate `tenancy` manifest retains the older bundle-based workflow.
 Both Sandbox manifests follow Introduction, shared Get Started, Labs 1–4,
 and shared Need Help. Lab 1 prepares the environment, Lab 2 deploys/tests
 RAG, Lab 3 deploys/tests AI-Q, and Lab 4 troubleshoots and cleans up. The
-two-GPU Lab 3 now separates health/short-answer checks from session document
-upload, plan approval, asynchronous deep research, citation review and export.
-The exercise remains in Lab 3; no extra lab or manifest entry is required.
+two-GPU Lab 3 uses a cited short web answer and a manual engineering brief.
+Deep-research report generation and export are outside the attendee exercise.
 
 Markdown lives in the root-level `introduction`, `prepare-environment`,
 `deploy-rag-blueprint`, `deploy-aiq-research-assistant`, and
@@ -72,25 +72,20 @@ Secret. RAG Helm creates and owns its registry and NGC Secrets.
 
 ## Validation Status and Image Follow-up
 
-On October 6, 2026, the two-GPU profile passed attendee provisioning,
-deployment, portal access, PDF ingestion and RAG question answering with
-ranked document sources. The hosted VL reranker settings are included in
-Lab 2. AI-Q web-search chat passed with a live ConfigMap model override;
-that pinned-config override still needs to be encoded in the source Lab 3
-instructions. Full deep-research report generation is not yet validated.
-On October 7, a detailed OCI Supercluster decision-brief exercise was added
-to the two-GPU Lab 3 as an explicitly unvalidated draft. Its UI actions were
-checked against NVIDIA's v2.1.0 source, not a new live deployment. The next
-fresh-reservation test must verify session upload, source grounding, plan
-approval, async-job completion, the final report and Markdown export, and
-measure elapsed time. A cited short chat answer is not a report-generation
-pass. Encode the tested model override before beginning that fresh run.
-The seven-GPU profile still needs a full deployment and functional test.
+December 8, 2026: one attendee namespace passed two-GPU deployment, both HTTP
+portals, PDF ingestion, document-grounded RAG and a cited AI-Q short answer.
+The latest NGC key worked for both artifact download and hosted inference.
+RAG used the exact2.6.0 source package with locked dependencies, hosted
+`nvidia/nemotron-3.5-rerank-1b` and a one-line ConfigMap-mounted client patch;
+AI-Q used `nvidia/nemotron-3.5-super-vl-120b-a12b`. RAG logs confirmed ten
+reranked passages for the tested question. Two local NIMs were Ready, GPUquota2/2.
 
-Existing RAG collection/citation images are cropped and reused. Older AI-Q
-illustrations are omitted. Capture fresh Resources-panel, model-readiness,
-portal, document-upload, and completed-report screenshots during full tests.
-Redact reservation identifiers and secrets; keep images within 1180x1180.
+That functional test used the OCI Supercluster PDF and question. The Asterion
+packet, multi-document questions, new public-research prompt, revised download
+path and complete copy/paste sequence need a fresh end-to-end test. Do not
+describe the new story as fully validated. See `SANDBOX-LITE-MAINTAINER-NOTES.md`
+for publication gates and an answer key. Group concurrency, full deep-research
+reports and the seven-GPU variant are not covered by the December8 pass.
 
 Terraform in `terraform/nvida-gpu` now defaults to two GPUs. A seven-GPU
 environment must explicitly set `gpu_quota=7` and reserve sufficient
@@ -98,14 +93,12 @@ capacity before launch.
 
 ## Screenshot Capture Checklist
 
-For both Sandbox variants, capture the Resources panel, assigned HTTP portals,
-document upload, RAG answer/citations, and AI-Q web-search/completed-report
-states. Redact reservation-specific identifiers and secrets.
-
-For the two-GPU deep-research exercise, also capture source Connections,
-the session's processed PDF, the approved Plan, running Tasks/job status,
-and the completed Report with document and web evidence and export controls.
-Do not reuse a chat-success image as evidence of a completed report.
+For sandbox-lite, preserve the existing Lab1 resource-values animation.
+Capture the Asterion three-file collection form, completed ingestion, DesignB
+answer with source passages, EC-204 missing-evidence answer, AI-Q WebSearch
+selection and completed technical short answer with its citation. Older OCI
+collection screenshots are omitted from the new exercises because their labels
+and results differ. Never present an old screenshot as new scenario evidence.
 
 For the seven-GPU test, also capture model readiness showing all four local
 NIM roles. The two-GPU images must show the two-local-model profile rather
@@ -115,4 +108,4 @@ and within 1180 pixels on either dimension.
 ## Acknowledgements
 
 - **Authors:** Oracle and NVIDIA workshop team
-- **Last Updated:** October 2026
+- **Last Updated:** December 2026
